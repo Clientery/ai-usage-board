@@ -201,6 +201,7 @@ internal sealed partial class PanelWindow {
             Bounds = new Rectangle(-29000, -29000, w, h);
             var Lw = CurrentLayout();
             Check(w >= 1020 ? !Lw.Narrow : Lw.Narrow, "宽度分段正确-" + w);
+            Check(Lw.FooterH == 0, "已移除底部状态栏-" + w);
             if (Lw.Narrow) {
                 Check(Lw.QuotaCard.X == Lw.GoogleCard.X && Lw.GoogleCard.Y > Lw.QuotaCard.Bottom, "窄屏余量卡单列堆叠-" + w);
                 Check(Lw.HwCards[0].Y == Lw.HwCards[1].Y && Lw.HwCards[2].Y > Lw.HwCards[0].Bottom, "窄屏性能卡两列布局-" + w);
@@ -361,6 +362,55 @@ internal sealed partial class PanelWindow {
         Check(SnapRect(sNoSnap, snapScreens, SnapThreshold) == sNoSnap, "超出阈值不吸附");
         Check(SnapRect(sNoSnap, null, SnapThreshold) == sNoSnap, "空屏幕列表不吸附");
         Check(SnapRect(sNoSnap, snapScreens, 0) == sNoSnap, "零阈值不吸附");
+
+        // Per-section independent health lamp isolation & FooterH == 0
+        codex = Sample();
+        agy = SampleAgy();
+        worker = null;
+        error = false;
+        busy = false;
+        activeRefreshAction = -1;
+        hw.live = true;
+        DateTime healthNowBJ = Now();
+        Check(UsageHealth() == SectionHealth.Ok, "健康基线 UsageHealth 为 Ok");
+        Check(QuotaHealth() == SectionHealth.Ok, "健康基线 QuotaHealth 为 Ok");
+        Check(GoogleHealth(healthNowBJ) == SectionHealth.Ok, "健康基线 GoogleHealth 为 Ok");
+        Check(HwHealth() == SectionHealth.Ok, "worker 为空不误报 HwHealth");
+
+        agy = null;
+        Check(UsageHealth() == SectionHealth.Ok, "agy 缺失不影响 UsageHealth");
+        Check(QuotaHealth() == SectionHealth.Fail, "agy 缺失仅 QuotaHealth 为 Fail");
+        Check(GoogleHealth(healthNowBJ) == SectionHealth.Ok, "agy 缺失不影响 GoogleHealth");
+        Check(HwHealth() == SectionHealth.Ok, "agy 缺失不影响 HwHealth");
+
+        agy = SampleAgy();
+        hw.live = false;
+        Check(UsageHealth() == SectionHealth.Ok && QuotaHealth() == SectionHealth.Ok && GoogleHealth(healthNowBJ) == SectionHealth.Ok, "硬件离线不影响其他三区");
+        Check(HwHealth() == SectionHealth.Fail, "硬件离线 HwHealth 为 Fail");
+        hw.live = true;
+
+        long staleMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - 25L * 60L * 1000L;
+        codex.mainWeb.at = staleMs;
+        codex.smallWeb.at = staleMs;
+        codex.flow.at = staleMs;
+        Check(GoogleHealth(healthNowBJ) == SectionHealth.Warn, "Google 超20分钟为 Warn");
+        Check(UsageHealth() == SectionHealth.Ok && QuotaHealth() == SectionHealth.Ok && HwHealth() == SectionHealth.Ok, "Google 超时不波及其他三区");
+
+        codex.state = "stale";
+        Check(UsageHealth() == SectionHealth.Warn, "codex state 非 ok 时 UsageHealth 为 Warn");
+        codex.state = "ok";
+        agy.stale = true;
+        Check(QuotaHealth() == SectionHealth.Warn, "agy stale 时 QuotaHealth 为 Warn");
+        agy.stale = false;
+
+        busy = true;
+        activeRefreshAction = RefreshGoogleAction;
+        Check(GoogleHealth(healthNowBJ) == SectionHealth.Busy, "Google 单独刷新中为 Busy");
+        Check(UsageHealth() == SectionHealth.Ok && QuotaHealth() == SectionHealth.Ok && HwHealth() == SectionHealth.Ok, "Google 刷新不影响其他三区");
+        busy = false;
+        activeRefreshAction = -1;
+        Check(BoardLayout.Compute(1440, 1256, false).FooterH == 0, "宽屏 FooterH 为 0");
+        Check(BoardLayout.Compute(580, 820, false).FooterH == 0, "窄屏 FooterH 为 0");
     }
 
     public static int ChannelTests() {

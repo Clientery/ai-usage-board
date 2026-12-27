@@ -419,7 +419,6 @@ internal sealed partial class PanelWindow {
             DrawQuotaSection(L);
         }
         HardwarePanel(L);
-        DrawFooter(L);
 
         g.Restore(state);
         if (L.ScrollMax > 0) DrawScrollbar(L);
@@ -555,9 +554,21 @@ internal sealed partial class PanelWindow {
             Line(L.OverviewSplitX, topY + 30, L.OverviewSplitX, L.OverviewRect.Bottom - 31, divider, 1f);
             int leftW = L.OverviewSplitX - lx - 18;
 
-            T("Token 总量", lx, topY + 42, 160, 23, white, true);
+            float uTitleW = MeasureW("Token 总量", 23, true, false) + 4;
+            T("Token 总量", lx, topY + 42, uTitleW, 23, white, true);
+            SectionHealth uh = UsageHealth();
+            float uLampX = lx + uTitleW + 10;
+            DrawHealthLamp(uLampX, topY + 42, uh);
+            float uAfterX = uLampX + 12;
+            if (uh == SectionHealth.Fail || uh == SectionHealth.Warn) {
+                string uLabel = uh == SectionHealth.Fail ? "同步失败" : "部分异常";
+                Color uCol = uh == SectionHealth.Fail ? Col("F87171") : gold;
+                float uLblW = MeasureW(uLabel, 14.5f, true, false) + 4;
+                TFit(uLabel, uAfterX, topY + 42, Math.Max(40, Math.Min(uLblW, L.UsageRefreshBtn.X - uAfterX - 100)), 14.5f, 12.5f, uCol, true, 0);
+                uAfterX += uLblW + 6;
+            }
             string usageStatus = UsageStatusText();
-            TFit(usageStatus, lx + 126, topY + 42, Math.Max(90, L.UsageRefreshBtn.X - (lx + 126) - 8), 16, 13, soft, false, 1);
+            TFit(usageStatus, uAfterX, topY + 42, Math.Max(80, L.UsageRefreshBtn.X - uAfterX - 8), 16, 13, soft, false, 1);
             DrawSectionRefreshBtn(L.UsageRefreshBtn, RefreshUsageAction);
             string totalText = total == null ? "—" : N(total.total);
             TFit(totalText, lx - 4, topY + 101, leftW + 8, 61, 36, white, true, 0, true);
@@ -590,7 +601,16 @@ internal sealed partial class PanelWindow {
             DrawDateSelector(L);
         } else {
             // Stacked narrow overview: top summary + date pill, bottom channel table
-            T("Token 总量", lx, topY + 37, Math.Max(110, L.UsageRefreshBtn.X - lx - 8), 20, white, true);
+            float uTitleW = MeasureW("Token 总量", 20, true, false) + 4;
+            T("Token 总量", lx, topY + 37, uTitleW, 20, white, true);
+            SectionHealth uh = UsageHealth();
+            float uLampX = lx + uTitleW + 9;
+            DrawHealthLamp(uLampX, topY + 37, uh);
+            if (uh == SectionHealth.Fail || uh == SectionHealth.Warn) {
+                string uLabel = uh == SectionHealth.Fail ? "同步失败" : "部分异常";
+                Color uCol = uh == SectionHealth.Fail ? Col("F87171") : gold;
+                TFit(uLabel, uLampX + 11, topY + 37, Math.Max(40, L.UsageRefreshBtn.X - (uLampX + 11) - 6), 13.5f, 12f, uCol, true, 0);
+            }
             DrawSectionRefreshBtn(L.UsageRefreshBtn, RefreshUsageAction);
             DrawDateSelector(L);
             TFit(UsageStatusText(), lx, topY + 62, Math.Max(120, L.OverviewRect.Right - 20 - lx), 14, 12, soft, false, 0);
@@ -740,10 +760,12 @@ internal sealed partial class PanelWindow {
         T("本机性能", lx + 2, ty, titleW, titleSize, white, true);
 
         float dotX = lx + 2 + titleW + 16;
-        Dot(dotX, ty, 4.5f, hw.live ? teal : gold);
-        string statusText = hw.live ? "每 2 秒更新" : "部分传感器离线";
+        SectionHealth hh = HwHealth();
+        DrawHealthLamp(dotX, ty, hh);
+        string statusText = hh == SectionHealth.Fail ? "采样异常" : "每 2 秒更新";
+        Color statusColor = hh == SectionHealth.Fail ? Col("F87171") : muted;
         float statusW = MeasureW(statusText, L.Compact ? 16 : 18, false, false) + 6;
-        T(statusText, dotX + 14, ty, statusW, L.Compact ? 16 : 18, muted);
+        T(statusText, dotX + 14, ty, statusW, L.Compact ? 16 : 18, statusColor);
         float leftEnd = dotX + 14 + statusW;
 
         if (!L.Narrow && Current(worker)) {
@@ -820,7 +842,9 @@ internal sealed partial class PanelWindow {
             TFit(sub, subX, r.Y + 94, subW, 17, 13, muted, false, 1, true);
         }
 
-        Chart(cpu ? hw.cpuLine : hw.gpuLine, r.X + pad, r.Y + 120, Math.Max(60, r.Width - pad * 2), Math.Max(26, r.Height - 134), c);
+        int chartTop = r.Y + 118;
+        int chartBottom = r.Bottom - (r.Height >= 200 ? 22 : 14);
+        Chart(cpu ? hw.cpuLine : hw.gpuLine, r.X + pad, chartTop, Math.Max(60, r.Width - pad * 2), Math.Max(26, chartBottom - chartTop), c);
     }
 
     void DrawMemoryCard(Rectangle r, bool main) {
@@ -843,7 +867,9 @@ internal sealed partial class PanelWindow {
         float totW = Math.Max(60, r.Right - pad - totX);
         TFit("/ " + F(total, "0.#", " GB"), totX, r.Y + 94, totW, r.Width < 290 ? 19 : 23, 14, soft, false, 0, true);
 
-        Progress(r.X + pad, r.Y + r.Height - 36, Math.Max(60, r.Width - pad * 2), 9, ratio, blue);
+        int barH = r.Height >= 200 ? 10 : 9;
+        int barY = r.Bottom - (r.Height >= 200 ? 52 : 36);
+        Progress(r.X + pad, barY, Math.Max(60, r.Width - pad * 2), barH, ratio, blue);
     }
 
     void DrawHwIcon(float cx, float cy, int kind) {
@@ -935,26 +961,55 @@ internal sealed partial class PanelWindow {
         }
     }
 
-    void DrawFooter(BoardLayout L) {
-        Line(L.Pad, L.FooterTop + 0.5f, L.Width - L.Pad, L.FooterTop + 0.5f, divider, 1f);
-        float cy = L.FooterTop + (L.Narrow ? L.FooterH / 2f : 47f);
+    internal SectionHealth UsageHealth() {
+        if (busy && (activeRefreshAction == RefreshUsageAction || activeRefreshAction == -1)) return SectionHealth.Busy;
+        if (error || codex == null || !codex.available) return SectionHealth.Fail;
+        if (codex.state != "ok") return SectionHealth.Warn;
+        return SectionHealth.Ok;
+    }
 
-        bool partial = error || new[] { codex, worker, agy }.AnyBad();
-        Color c = busy ? blue : partial ? gold : teal;
-        Dot(L.Pad + 12, cy, 11f, Tint(c, 28));
-        Dot(L.Pad + 12, cy, 5.5f, c);
+    internal SectionHealth QuotaHealth() {
+        if (busy && (activeRefreshAction == RefreshQuotaAction || activeRefreshAction == -1)) return SectionHealth.Busy;
+        if (error || codex == null || !codex.available || agy == null || !agy.available) return SectionHealth.Fail;
+        if (agy.stale || agy.state != "ok") return SectionHealth.Warn;
+        return SectionHealth.Ok;
+    }
 
-        string state = error ? "采集连接中断" : busy ? "刷新中" : partial ? "部分待同步" : "采集正常";
-        float stateSize = L.Compact ? 17 : 19;
-        float stateX = L.Pad + 32;
-        T(state, stateX, cy, Math.Max(120, L.Width - L.Pad - stateX), stateSize, c, true);
+    internal SectionHealth GoogleHealth(DateTime nowBJ) {
+        if (busy && (activeRefreshAction == RefreshGoogleAction || activeRefreshAction == -1)) return SectionHealth.Busy;
+        if (error) return SectionHealth.Fail;
+        long lastAt = 0;
+        if (codex != null) {
+            if (codex.mainWeb != null && codex.mainWeb.at > lastAt) lastAt = codex.mainWeb.at;
+            if (codex.smallWeb != null && codex.smallWeb.at > lastAt) lastAt = codex.smallWeb.at;
+            if (codex.flow != null && codex.flow.at > lastAt) lastAt = codex.flow.at;
+        }
+        if (lastAt <= 0 || (nowBJ - Beijing(lastAt)).TotalMinutes > 20.0) return SectionHealth.Warn;
+        return SectionHealth.Ok;
+    }
+
+    internal SectionHealth HwHealth() {
+        if (!hw.live) return SectionHealth.Fail;
+        if (busy && activeRefreshAction == RefreshHwAction) return SectionHealth.Busy;
+        return SectionHealth.Ok;
+    }
+
+    void DrawHealthLamp(float cx, float cy, SectionHealth h) {
+        if (h == SectionHealth.Ok) {
+            Dot(cx, cy, 4.5f, teal);
+        } else if (h == SectionHealth.Busy) {
+            Dot(cx, cy, 8.5f, Tint(blue, 42));
+            Dot(cx, cy, 4.5f, blue);
+        } else if (h == SectionHealth.Warn) {
+            Dot(cx, cy, 8.5f, Tint(gold, 42));
+            Dot(cx, cy, 4.5f, gold);
+        } else {
+            Color failCol = Col("F87171");
+            Dot(cx, cy, 8.5f, Tint(failCol, 48));
+            Dot(cx, cy, 4.5f, failCol);
+        }
     }
 }
 
-internal static class PacketStatus {
-    public static bool AnyBad(this Packet[] data) {
-        foreach (var x in data) if (x == null || !x.available || x.state != "ok") return true;
-        return false;
-    }
-}
+internal enum SectionHealth { Ok, Busy, Warn, Fail }
 

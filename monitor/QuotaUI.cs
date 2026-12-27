@@ -110,12 +110,25 @@ internal sealed partial class PanelWindow {
         int rightX = card.Right - padX;
         int titleY = card.Y + 41;
 
-        T("渠道余量", leftX, titleY, 120, card.Width < 580 ? 22 : 25, white, true);
+        float qTitleSize = card.Width < 580 ? 22 : 25;
+        float qTitleW = MeasureW("渠道余量", qTitleSize, true, false) + 4;
+        T("渠道余量", leftX, titleY, qTitleW, qTitleSize, white, true);
+
+        SectionHealth qh = QuotaHealth();
+        float qLampX = leftX + qTitleW + 10;
+        DrawHealthLamp(qLampX, titleY, qh);
+        int qStatusX = (int)Math.Ceiling(qLampX + 12);
+        if (qh == SectionHealth.Fail || qh == SectionHealth.Warn) {
+            string qLbl = qh == SectionHealth.Fail ? "同步失败" : "待更新";
+            Color qCol = qh == SectionHealth.Fail ? Col("F87171") : gold;
+            float qLblW = MeasureW(qLbl, 14.5f, true, false) + 4;
+            TFit(qLbl, qStatusX, titleY + 1, Math.Max(42, Math.Min(qLblW, L.QuotaRefreshBtn.X - qStatusX - 96)), 14.5f, 12f, qCol, true, 0);
+            qStatusX += (int)Math.Ceiling(qLblW + 8);
+        }
 
         // Quota last time + countdown (right-aligned beside refresh button, symmetric with Google card)
         string qStatus = QuotaStatusText();
-        int qStatusX = leftX + (card.Width < 580 ? 112 : 128);
-        TFit(qStatus, qStatusX, titleY + 1, Math.Max(90, L.QuotaRefreshBtn.X - qStatusX - 10), 16, 13, soft, false, 1);
+        TFit(qStatus, qStatusX, titleY + 1, Math.Max(80, L.QuotaRefreshBtn.X - qStatusX - 10), 16, 13, soft, false, 1);
         DrawSectionRefreshBtn(L.QuotaRefreshBtn, RefreshQuotaAction);
 
         int barW, col1Center, col2Center;
@@ -232,15 +245,25 @@ internal sealed partial class PanelWindow {
         int rightX = card.Right - padX;
         int titleY = card.Y + 41;
 
-        T("Google 用量", leftX, titleY, 160, card.Width < 580 ? 22 : 25, white, true);
+        float gTitleSize = card.Width < 580 ? 22 : 25;
+        float gTitleW = MeasureW("Google 用量", gTitleSize, true, false) + 4;
+        T("Google 用量", leftX, titleY, gTitleW, gTitleSize, white, true);
+        SectionHealth gh = GoogleHealth(nowBJ);
+        float gLampX = leftX + gTitleW + 10;
+        DrawHealthLamp(gLampX, titleY, gh);
+        int gStatusX = (int)Math.Ceiling(gLampX + 12);
+        if (gh == SectionHealth.Fail) {
+            float gLblW = MeasureW("同步失败", 14.5f, true, false) + 4;
+            TFit("同步失败", gStatusX, titleY + 1, Math.Max(42, Math.Min(gLblW, L.GoogleRefreshBtn.X - gStatusX - 96)), 14.5f, 12f, Col("F87171"), true, 0);
+            gStatusX += (int)Math.Ceiling(gLblW + 8);
+        }
         long lastGoogleAt = 0;
         if (codex != null) {
             if (codex.mainWeb != null && codex.mainWeb.at > lastGoogleAt) lastGoogleAt = codex.mainWeb.at;
             if (codex.smallWeb != null && codex.smallWeb.at > lastGoogleAt) lastGoogleAt = codex.smallWeb.at;
             if (codex.flow != null && codex.flow.at > lastGoogleAt) lastGoogleAt = codex.flow.at;
         }
-        int gStatusX = leftX + (card.Width < 580 ? 136 : 162);
-        TFit(FormatSyncCountdown(lastGoogleAt, nowBJ), gStatusX, titleY + 1, Math.Max(90, L.GoogleRefreshBtn.X - gStatusX - 10), 16, 13, soft, false, 1);
+        TFit(FormatSyncCountdown(lastGoogleAt, nowBJ), gStatusX, titleY + 1, Math.Max(80, L.GoogleRefreshBtn.X - gStatusX - 10), 16, 13, soft, false, 1);
         DrawSectionRefreshBtn(L.GoogleRefreshBtn, RefreshGoogleAction);
 
         int barW, col1Center, col2Center;

@@ -123,60 +123,60 @@ internal struct BoardLayout {
         L.NoticeRect = new Rectangle(36, 96, 1368, 62);
 
         if (modelsView) {
-            L.OverviewRect = new Rectangle(36, 178, 1368, 686);
+            L.OverviewRect = new Rectangle(36, 190, 1368, 702);
             L.ModelCardRect = L.OverviewRect;
-            L.DatePillRect = new Rectangle(986, 202, 388, 48);
-            L.DateBtns[0] = new Rectangle(990, 206, 91, 40);
-            L.DateBtns[1] = new Rectangle(1081, 206, 95, 40);
-            L.DateBtns[2] = new Rectangle(1176, 206, 110, 40);
-            L.DateBtns[3] = new Rectangle(1286, 206, 84, 40);
+            L.DatePillRect = new Rectangle(986, 214, 388, 48);
+            L.DateBtns[0] = new Rectangle(990, 218, 91, 40);
+            L.DateBtns[1] = new Rectangle(1081, 218, 95, 40);
+            L.DateBtns[2] = new Rectangle(1176, 218, 110, 40);
+            L.DateBtns[3] = new Rectangle(1286, 218, 84, 40);
 
-            L.CodexTab = new Rectangle(66, 282, 132, 42);
-            L.AgTab = new Rectangle(208, 282, 168, 42);
-            L.UsageRefreshBtn = new Rectangle(1178, 285, 36, 36);
-            L.ReturnBtn = new Rectangle(1224, 282, 150, 42);
-            L.PrevBtn = new Rectangle(1018, 764, 118, 42);
-            L.NextBtn = new Rectangle(1254, 764, 120, 42);
+            L.CodexTab = new Rectangle(66, 294, 132, 42);
+            L.AgTab = new Rectangle(208, 294, 168, 42);
+            L.UsageRefreshBtn = new Rectangle(1178, 297, 36, 36);
+            L.ReturnBtn = new Rectangle(1224, 294, 150, 42);
+            L.PrevBtn = new Rectangle(1018, 788, 118, 42);
+            L.NextBtn = new Rectangle(1254, 788, 120, 42);
         } else {
-            L.OverviewRect = new Rectangle(36, 178, 1368, 320);
+            L.OverviewRect = new Rectangle(36, 190, 1368, 320);
             L.OverviewSplitX = 488;
             L.OverviewStacked = false;
-            L.UsageRefreshBtn = new Rectangle(430, 204, 34, 34);
-            L.DatePillRect = new Rectangle(986, 202, 388, 48);
-            L.DateBtns[0] = new Rectangle(990, 206, 91, 40);
-            L.DateBtns[1] = new Rectangle(1081, 206, 95, 40);
-            L.DateBtns[2] = new Rectangle(1176, 206, 110, 40);
-            L.DateBtns[3] = new Rectangle(1286, 206, 84, 40);
+            L.UsageRefreshBtn = new Rectangle(430, 216, 34, 34);
+            L.DatePillRect = new Rectangle(986, 214, 388, 48);
+            L.DateBtns[0] = new Rectangle(990, 218, 91, 40);
+            L.DateBtns[1] = new Rectangle(1081, 218, 95, 40);
+            L.DateBtns[2] = new Rectangle(1176, 218, 110, 40);
+            L.DateBtns[3] = new Rectangle(1286, 218, 84, 40);
 
             L.TableLeft = 522;
             L.TableRight = 1370;
-            L.TableHeaderY = 301;
-            L.TableDividerY = 319;
-            L.ChannelRows[0] = new Rectangle(512, 320, 870, 75);
-            L.ChannelRows[1] = new Rectangle(512, 396, 870, 76);
+            L.TableHeaderY = 313;
+            L.TableDividerY = 331;
+            L.ChannelRows[0] = new Rectangle(512, 332, 870, 75);
+            L.ChannelRows[1] = new Rectangle(512, 408, 870, 76);
 
-            L.QuotaCard = new Rectangle(36, 518, 674, 346);
-            L.GoogleCard = new Rectangle(730, 518, 674, 346);
+            L.QuotaCard = new Rectangle(36, 546, 674, 346);
+            L.GoogleCard = new Rectangle(730, 546, 674, 346);
             L.ResetDetailBtn = Rectangle.Empty;
-            L.QuotaRefreshBtn = new Rectangle(648, 545, 34, 34);
-            L.GoogleRefreshBtn = new Rectangle(1342, 545, 34, 34);
-            L.QuotaRows[0] = new Rectangle(52, 646, 642, 96);
-            L.QuotaRows[1] = new Rectangle(52, 754, 642, 96);
-            L.GoogleRows[0] = new Rectangle(746, 642, 642, 78);
-            L.GoogleRows[1] = new Rectangle(746, 726, 642, 78);
-            L.GoogleRows[2] = new Rectangle(746, 810, 642, 48);
+            L.QuotaRefreshBtn = new Rectangle(648, 573, 34, 34);
+            L.GoogleRefreshBtn = new Rectangle(1342, 573, 34, 34);
+            L.QuotaRows[0] = new Rectangle(52, 674, 642, 96);
+            L.QuotaRows[1] = new Rectangle(52, 782, 642, 96);
+            L.GoogleRows[0] = new Rectangle(746, 670, 642, 78);
+            L.GoogleRows[1] = new Rectangle(746, 754, 642, 78);
+            L.GoogleRows[2] = new Rectangle(746, 838, 642, 48);
         }
 
-        L.HardwareSection = new Rectangle(0, 884, 1440, 256);
-        L.HwTitleY = 884;
-        L.HwRefreshBtn = new Rectangle(1370, 898, 34, 34);
-        L.HwCards[0] = new Rectangle(36, 950, 330, 182);
-        L.HwCards[1] = new Rectangle(382, 950, 330, 182);
-        L.HwCards[2] = new Rectangle(728, 950, 330, 182);
-        L.HwCards[3] = new Rectangle(1074, 950, 330, 182);
+        L.HardwareSection = new Rectangle(0, 928, 1440, 290);
+        L.HwTitleY = 928;
+        L.HwRefreshBtn = new Rectangle(1370, 942, 34, 34);
+        L.HwCards[0] = new Rectangle(36, 1002, 330, 216);
+        L.HwCards[1] = new Rectangle(382, 1002, 330, 216);
+        L.HwCards[2] = new Rectangle(728, 1002, 330, 216);
+        L.HwCards[3] = new Rectangle(1074, 1002, 330, 216);
 
-        L.FooterTop = 1159;
-        L.FooterH = 97;
+        L.FooterTop = 1256;
+        L.FooterH = 0;
         L.RefreshBtn = Rectangle.Empty;
         L.ContentHeight = 1256;
     }
@@ -283,9 +283,9 @@ internal struct BoardLayout {
         y += hwTotalH + L.Gap;
 
         L.FooterTop = y;
-        L.FooterH = 82;
+        L.FooterH = 0;
         L.RefreshBtn = Rectangle.Empty;
-        L.ContentHeight = L.FooterTop + L.FooterH;
+        L.ContentHeight = y + L.Pad;
     }
 
     static void LayoutDateButtons(ref BoardLayout L) {

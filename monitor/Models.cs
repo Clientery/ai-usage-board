@@ -106,28 +106,45 @@ internal sealed partial class PanelWindow {
         // Top summary row inside model card
         string totStr = total == null ? "—" : N(total.total);
         string hitStr = total == null || !total.cached.HasValue ? "—" : Ratio(total.cached.Value, total.input);
+        SectionHealth uh = UsageHealth();
         if (!L.Narrow) {
             int topCy = card.Y + 48;
-            T("Token 用量", lx, topCy, 130, 22, white, true);
-            int totX = lx + 138;
-            TFit(totStr, totX, topCy, 256, 36, 22, white, true, 0, true);
-            int sepX = totX + 266;
+            float uTitleW = MeasureW("Token 用量", 22, true, false) + 4;
+            T("Token 用量", lx, topCy, uTitleW, 22, white, true);
+            float uLampX = lx + uTitleW + 10;
+            DrawHealthLamp(uLampX, topCy, uh);
+            int totX = (int)Math.Ceiling(uLampX + 16);
+            if (uh == SectionHealth.Fail || uh == SectionHealth.Warn) {
+                string uLbl = uh == SectionHealth.Fail ? "同步失败" : "部分异常";
+                Color uCol = uh == SectionHealth.Fail ? Col("F87171") : gold;
+                float uLblW = MeasureW(uLbl, 14.5f, true, false) + 4;
+                TFit(uLbl, uLampX + 12, topCy, uLblW, 14.5f, 12.5f, uCol, true, 0);
+                totX = (int)Math.Ceiling(uLampX + 12 + uLblW + 12);
+            }
+            TFit(totStr, totX, topCy, 240, 36, 22, white, true, 0, true);
+            int sepX = totX + 250;
             Line(sepX, topCy - 14, sepX, topCy + 14, dividerSoft, 1f);
             double hitRatio = (total != null && total.cached.HasValue && total.input > 0) ? (double)total.cached.Value / total.input : double.NaN;
             DrawCacheGauge(sepX + 34, topCy, 15, hitRatio, accent);
             T("缓存命中率", sepX + 60, topCy, 106, 18, soft);
-            TFit(hitStr, sepX + 168, topCy, 110, 26, 18, accent, true, 0, true);
+            TFit(hitStr, sepX + 168, topCy, Math.Max(80, L.DatePillRect.X - (sepX + 168) - 10), 26, 18, accent, true, 0, true);
         } else if (stackPill) {
             int topCy = card.Y + 36;
-            T("Token 用量", lx, topCy, 108, 18, white, true);
+            float uTitleW = MeasureW("Token 用量", 18, true, false) + 4;
+            T("Token 用量", lx, topCy, uTitleW, 18, white, true);
+            float uLampX = lx + uTitleW + 9;
+            DrawHealthLamp(uLampX, topCy, uh);
             int cacheW = 112;
-            int totX = lx + 110;
+            int totX = (int)Math.Ceiling(uLampX + 14);
             TFit(totStr, totX, topCy, Math.Max(100, rx - totX - cacheW - 8), 26, 17, white, true, 0, true);
             TFit("缓存 " + hitStr, rx - cacheW, topCy, cacheW, 15, 12, accent, true, 1);
         } else {
             int topCy = card.Y + 34;
-            T("Token 用量", lx, topCy, 112, 19, white, true);
-            int totX = lx + 114;
+            float uTitleW = MeasureW("Token 用量", 19, true, false) + 4;
+            T("Token 用量", lx, topCy, uTitleW, 19, white, true);
+            float uLampX = lx + uTitleW + 9;
+            DrawHealthLamp(uLampX, topCy, uh);
+            int totX = (int)Math.Ceiling(uLampX + 14);
             TFit(totStr, totX, topCy, Math.Max(120, L.DatePillRect.X - totX - 12), 28, 18, white, true, 0, true);
             TFit("缓存命中率 " + hitStr, lx, card.Y + 62, L.DatePillRect.X - lx - 12, 15, 12, accent, true);
         }
