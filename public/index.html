@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 总账 · 本机监控看板</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 10 8-4 8-10V6z"/><path d="m8.5 12 2.5 2.5 5-5"/></symbol>
+    <symbol id="clockIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L3.5 10m0-6v6h6M4 13a8 8 0 0 0 14 4l2.5-3m0 6v-6h-6"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 3Q9 11 2 12q7 1 8 9 1-8 8-9-7-1-8-9Z"/><path d="M19 2v6m-3-3h6"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6m-3-15-4 18"/></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M8 4.8l9 5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/><path d="M7 7h.01M7 17h.01m5-10h5m-5 10h5"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7V5a2 2 0 0 1 2-2h5l3 4m-4 6h6"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap head">
+      <a href="#today" class="brand"><img src="/mark.svg" width="36" height="36" alt="">AI 总账</a>
+      <nav aria-label="看板分区">
+        <a href="#today" class="active">全局概览</a><a href="#balance">大号余额</a><a href="#codex">Codex 用量</a><a href="#worker">力工战绩</a>
+      </nav>
+      <div class="safe"><svg class="ico"><use href="#shield"/></svg>仅本机 · 只读统计</div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="today" class="hero">
+      <svg id="waves" viewBox="0 0 1400 290" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="heroTop">
+        <div class="titleDate"><h1>今日全局概览</h1><span id="date"></span></div>
+        <div class="actions"><span id="updated" aria-live="polite"></span>
+          <button id="refreshBtn"><svg class="ico"><use href="#refresh"/></svg><span>立即刷新</span></button>
+        </div>
+      </div>
+      <div class="summary">
+        <div><h3><svg class="ico"><use href="#spark"/></svg>大号当前余量 <small id="stale"></small></h3><div id="quickAgy"></div></div>
+        <div><h3><svg class="ico"><use href="#code"/></svg>Codex 总消耗</h3><div id="quickCodex"></div></div>
+        <div><h3><svg class="ico"><use href="#box"/></svg>力工已承接</h3><div id="quickWorker"></div></div>
+      </div>
+    </section>
+    <div class="toolbar">
+      <div class="range">
+        <svg class="ico"><use href="#calendar"/></svg><b>明细范围</b>
+        <div id="range" class="switch" role="group" aria-label="明细时间范围">
+          <button data-value="1">今日</button><button data-value="7" aria-pressed="true">近 7 天</button><button data-value="30">近 30 天</button><button data-value="0">全部</button>
+        </div>
+      </div>
+      <details id="sources"><summary><span id="status" aria-live="polite"></span><svg class="ico"><use href="#arrow"/></svg></summary><div id="statusBox"></div></details>
+    </div>
+    <section class="panel" id="balance">
+      <div class="panelHead">
+        <div class="heading"><i class="badge"><svg class="ico"><use href="#spark"/></svg></i><h2>大号余额</h2><span>Antigravity / Orchestrator</span></div>
+        <div class="timezone"><svg class="ico"><use href="#clockIcon"/></svg>北京时间 <span id="clock"></span></div>
+      </div>
+      <div id="balanceTip" class="tip" hidden></div>
+      <div class="balanceBody">
+        <div id="groups"></div>
+        <div class="trend">
+          <div class="between"><h3>余额走势</h3>
+            <div class="switch small" id="period" role="group" aria-label="余额走势周期"><button data-value="5" aria-pressed="true">5 小时</button><button data-value="Week">每周</button></div>
+          </div>
+          <div class="legend"><span><i class="dot teal"></i>Gemini</span><span><i class="dot violet"></i>Claude 与 GPT</span></div>
+          <div id="balancePlot" class="plot"></div>
+          <div id="trendNote" class="note"></div>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="codex">
+      <div class="panelHead">
+        <div class="heading"><i class="badge purple"><svg class="ico"><use href="#code"/></svg></i><h2>Codex 用量</h2><span id="sessionCount"></span></div>
+        <div class="switch" id="view" role="group" aria-label="Codex 统计方式"><button data-value="day" aria-pressed="true">按日</button><button data-value="session">按会话</button></div>
+      </div>
+      <div id="codexBody"></div>
+    </section>
+    <section class="panel" id="worker">
+      <div class="panelHead">
+        <div class="heading"><i class="badge blue"><svg class="ico"><use href="#box"/></svg></i><h2>力工战绩</h2><span>GemLatch · 桌面 2</span></div>
+        <span class="hint">按承接日期统计</span>
+      </div>
+      <div id="workerBody"></div>
+      <div class="notice"><svg class="ico"><use href="#info"/></svg>网页版 Gemini 不提供原始 Token 数，本模块按真实单数与传输字节统计，不折算 Token 或节省比例。</div>
+    </section>
+    <section class="panel optional">
+      <i class="badge gray"><svg class="ico"><use href="#server"/></svg></i>
+      <div><h3>800G1DM 今汐 / 莱汐（可选）</h3><p>已预留扩展位置，不发起远程连接。</p></div>
+      <span>已关闭</span>
+    </section>
+    <footer>所有日期均按北京时间计算 · 关闭启动窗口即可停止本机服务</footer>
+  </main>
+  <div id="tooltip" role="tooltip" hidden></div>
+</body>
+</html>

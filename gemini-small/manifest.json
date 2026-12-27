@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "AI 总账 · Gemini 网页小号",
+  "version": "1.0.0",
+  "description": "只读默认账号的 Gemini 用量页，将当前与每周余量、重置时间同步到本机副屏。",
+  "permissions": [
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "https://gemini.google.com/usage*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "刷新小号网页余量"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gemini.google.com/usage",
+        "https://gemini.google.com/usage/",
+        "https://gemini.google.com/u/0/usage",
+        "https://gemini.google.com/u/0/usage/"
+      ],
+      "js": [
+        "meter.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

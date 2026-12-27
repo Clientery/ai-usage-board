@@ -1,0 +1,6 @@
+data/
+*.exe
+qa-*/
+node_modules/
+Thumbs.db
+.DS_Store
